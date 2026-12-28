@@ -31,6 +31,12 @@ public struct DiagramSpacing: Hashable, Sendable {
     /// this pitch (the internal `GridQuantizer`). Opt-in and off by default; 4 is
     /// the natural unit. Other diagram types ignore it today.
     public var gridSnap: CGFloat?
+    /// Whether a flowchart edge to a node inside a subgraph runs to that node.
+    /// Off by default: it ends on the subgraph's border, which packs tighter
+    /// but doesn't say which member it means. On, each subgraph such an edge
+    /// crosses is laid out with its parent's nodes, as mermaid.js lays out all
+    /// of them, and takes its parent's direction.
+    public var edgesReachMembers = false
     /// Multiplier on every label's point size — Dynamic Type for diagrams.
     /// Unlike scaling the finished image, text is laid out at the larger size:
     /// boxes, rows, the gaps labels sit in and canvases grow to fit it, while
@@ -53,7 +59,9 @@ public struct DiagramSpacing: Hashable, Sendable {
 
     public init(scale: CGFloat = 1, nodeGap: CGFloat? = nil,
                 layerGap: CGFloat? = nil, margin: CGFloat? = nil,
-                gridSnap: CGFloat? = nil, textScale: CGFloat = 1) {
+                gridSnap: CGFloat? = nil, textScale: CGFloat = 1,
+                edgesReachMembers: Bool = false) {
+        self.edgesReachMembers = edgesReachMembers
         self.scale = max(scale, 0.4)   // below this, labels physically collide
         self.nodeGap = nodeGap
         self.layerGap = layerGap
@@ -74,6 +82,7 @@ public struct DiagramSpacing: Hashable, Sendable {
         func f(_ v: CGFloat?) -> String { v.map { String(format: "%.1f", $0) } ?? "-" }
         return "s\(String(format: "%.2f", scale))|\(f(nodeGap))|\(f(layerGap))|\(f(margin))|g\(f(gridSnap))"
             + "|t\(Double(textScale))"   // full precision: close scales render differently
+            + (edgesReachMembers ? "|m" : "")
     }
 
     /// `measure`, asked for every size at `textScale` times it, so a layout

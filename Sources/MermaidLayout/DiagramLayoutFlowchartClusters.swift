@@ -40,7 +40,7 @@ extension DiagramLayoutEngine {
 
     static func layoutClustered(_ chart: Flowchart, measure: DiagramTextMeasurer,
                                 spacing: DiagramSpacing) -> FlowchartLayout {
-        let ctx = clusterContext(chart)
+        let ctx = clusterContext(chart, edgesReachMembers: spacing.edgesReachMembers)
         let scope = layoutScope(ctx, scope: nil, inherited: chart.direction, depth: 0,
                                 measure: measure, spacing: spacing)
         return FlowchartLayout(size: scope.size, nodes: scope.nodes,
@@ -55,7 +55,7 @@ extension DiagramLayoutEngine {
         chart.subgraphs.isEmpty ? [] : clusterContext(chart).unfolded
     }
 
-    private static func clusterContext(_ chart: Flowchart) -> ClusterContext {
+    private static func clusterContext(_ chart: Flowchart, edgesReachMembers: Bool = false) -> ClusterContext {
         // Membership: node/subgraph id -> its innermost containing subgraph id
         // (absent = top level). Built once, read throughout the recursion.
         var containerOf: [String: String] = [:]
@@ -74,6 +74,13 @@ extension DiagramLayoutEngine {
             ctx.ancestors[id] = up
         }
         ctx.edgeLCA = chart.edges.map { lca(ctx, $0.from, $0.to) }
+        if edgesReachMembers {
+            for (edge, home) in zip(chart.edges, ctx.edgeLCA) {
+                for end in [edge.from, edge.to] {
+                    ctx.unfolded.formUnion((ctx.ancestors[end] ?? []).prefix { $0 != home })
+                }
+            }
+        }
         ctx.unfolded = decideUnfolded(ctx)
         return ctx
     }

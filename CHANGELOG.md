@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`DiagramSpacing.edgesReachMembers`.** A flowchart edge to a node inside a
+  subgraph runs to that node instead of ending on the subgraph's border. Off by
+  default, where every chart lays out exactly as before.
+
 ## 2.13.0 — A preview for the text you have right now
 
 Stateless previews. A host that shows Mermaid while it is still being typed gets
