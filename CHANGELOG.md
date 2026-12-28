@@ -9,6 +9,8 @@
   default, where every chart lays out exactly as before.
 - **`erDiagram` attribute keys.** `PK`, `FK` and `UK` are read and drawn as
   badges, as they already were from SQL.
+- **`StateDiagram.flowchart`.** A state diagram as a flowchart, whose layout
+  wraps long transition labels and keeps them apart.
 
 ## 2.13.0 — A preview for the text you have right now
 
