@@ -7,6 +7,8 @@
 - **`DiagramSpacing.edgesReachMembers`.** A flowchart edge to a node inside a
   subgraph runs to that node instead of ending on the subgraph's border. Off by
   default, where every chart lays out exactly as before.
+- **`erDiagram` attribute keys.** `PK`, `FK` and `UK` are read and drawn as
+  badges, as they already were from SQL.
 
 ## 2.13.0 — A preview for the text you have right now
 

@@ -366,8 +366,7 @@ public struct ERDiagram: Hashable, Sendable {
         }
         public let type: String
         public let name: String
-        /// Key constraints; empty for a plain attribute. Populated by the
-        /// SQL-DDL front-end (Mermaid `erDiagram` leaves it empty for now).
+        /// Key constraints; empty for a plain attribute.
         public var keys: [Key]
         public init(type: String, name: String, keys: [Key] = []) {
             self.type = type; self.name = name; self.keys = keys

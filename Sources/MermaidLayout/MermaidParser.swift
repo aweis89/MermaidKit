@@ -2085,8 +2085,11 @@ public enum MermaidParser {
                 if line == "}" { openEntity = nil; continue }
                 let parts = line.split(separator: " ", omittingEmptySubsequences: true)
                 if parts.count >= 2 {
+                    // `int id PK, FK "comment"`: the keys, up to the comment.
+                    let keys = parts.dropFirst(2).prefix { !$0.hasPrefix("\"") }
+                        .flatMap { $0.split(separator: ",") }.compactMap { ERDiagram.Attribute.Key(rawValue: String($0)) }
                     entities[current]?.attributes.append(
-                        ERDiagram.Attribute(type: String(parts[0]), name: String(parts[1]))
+                        ERDiagram.Attribute(type: String(parts[0]), name: String(parts[1]), keys: keys)
                     )
                 }
                 continue
