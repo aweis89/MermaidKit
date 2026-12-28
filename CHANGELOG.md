@@ -11,6 +11,12 @@
   badges, as they already were from SQL.
 - **`StateDiagram.flowchart`.** A state diagram as a flowchart, whose layout
   wraps long transition labels and keeps them apart.
+- **State descriptions** (`Idle : Waiting for work`) are read, and an
+  `erDiagram` attribute's comment is kept in `Attribute.comment`.
+
+### Fixed
+
+- `autonumber` with a huge start or step no longer traps.
 
 ## 2.13.0 — A preview for the text you have right now
 

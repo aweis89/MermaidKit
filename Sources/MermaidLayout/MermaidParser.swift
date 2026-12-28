@@ -1807,6 +1807,21 @@ public enum MermaidParser {
                     continue
                 }
 
+                // `Idle : Waiting for work` describes a state; a second line adds to it.
+                if let colon = line.firstIndex(of: ":") {
+                    let id = line[..<colon].trimmingCharacters(in: .whitespaces)
+                    let text = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+                    if !id.isEmpty, !text.isEmpty, !text.hasPrefix(":"),
+                       id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" }) {
+                        note(id: id, label: id, kind: .simple)
+                        if let state = nodes[id] {
+                            nodes[id] = StateDiagram.Node(
+                                id: id, label: state.label == id ? text : state.label + "<br/>" + text, kind: state.kind)
+                        }
+                    }
+                    continue
+                }
+
                 // Bare state id on its own line.
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
                 if !trimmed.isEmpty, trimmed.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" }) {
@@ -2088,8 +2103,9 @@ public enum MermaidParser {
                     // `int id PK, FK "comment"`: the keys, up to the comment.
                     let keys = parts.dropFirst(2).prefix { !$0.hasPrefix("\"") }
                         .flatMap { $0.split(separator: ",") }.compactMap { ERDiagram.Attribute.Key(rawValue: String($0)) }
+                    let comment = line.split(separator: "\"", omittingEmptySubsequences: false).dropFirst().first.map(String.init)
                     entities[current]?.attributes.append(
-                        ERDiagram.Attribute(type: String(parts[0]), name: String(parts[1]), keys: keys)
+                        ERDiagram.Attribute(type: String(parts[0]), name: String(parts[1]), keys: keys, comment: comment)
                     )
                 }
                 continue
@@ -2346,7 +2362,9 @@ public enum MermaidParser {
                 var number: Int?
                 if autonumber > 0 {
                     number = autonumber
-                    autonumber += autonumberStep
+                    // The source picks both numbers, so the sum can be anything.
+                    let next = autonumber.addingReportingOverflow(autonumberStep)
+                    autonumber = next.overflow ? 0 : next.partialValue
                 }
                 note(from)
                 note(to)

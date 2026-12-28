@@ -33,4 +33,15 @@ final class StateFlowchartTests: XCTestCase {
     func testForksHaveNoFlowchart() throws {
         XCTAssertNil(try XCTUnwrap(states("stateDiagram-v2\n state f <<fork>>\n A --> f\n f --> B")).flowchart)
     }
+
+    func testDescriptions() throws {
+        let diagram = try XCTUnwrap(states("stateDiagram-v2\n s1 --> s2 : go\n s1 : Waiting\n s1 : for work\n s2:::hot"))
+        XCTAssertEqual(diagram.nodes.map(\.label), ["Waiting<br/>for work", "s2"])
+    }
+
+    func testAHugeAutonumberDoesNotTrap() {
+        for numbers in ["9223372036854775807", "1 9223372036854775807", "-9223372036854775808 -1"] {
+            XCTAssertNotNil(MermaidParser.parse("sequenceDiagram\n autonumber \(numbers)\n A->>B: x\n B->>A: y\n A->>B: z"))
+        }
+    }
 }

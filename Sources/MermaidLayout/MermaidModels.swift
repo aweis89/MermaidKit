@@ -368,8 +368,10 @@ public struct ERDiagram: Hashable, Sendable {
         public let name: String
         /// Key constraints; empty for a plain attribute.
         public var keys: [Key]
-        public init(type: String, name: String, keys: [Key] = []) {
-            self.type = type; self.name = name; self.keys = keys
+        /// The quoted remark after it. Not drawn: a host may show it as it likes.
+        public var comment: String?
+        public init(type: String, name: String, keys: [Key] = [], comment: String? = nil) {
+            self.type = type; self.name = name; self.keys = keys; self.comment = comment
         }
         /// Compact badge text (`"PK"`, `"FK"`, `"PK,FK"`); empty when no keys.
         public var keyBadge: String { keys.map(\.rawValue).joined(separator: ",") }
